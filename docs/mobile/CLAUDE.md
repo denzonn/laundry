@@ -3,6 +3,7 @@
 Aplikasi Android **Sistem Manajemen Laundry** (Flutter), client dari backend Laravel di repo terpisah (`Laundry`, web + API).
 Backend adalah **SaaS multi-toko**: banyak laundry berlangganan. Aplikasi ini untuk **kasir & kurir**, dan owner untuk semua aksi order (termasuk **batal order**, hanya owner). **Order, pelanggan, antar-jemput & struk HANYA ada di aplikasi** (web tidak punya halaman ini lagi); web hanya untuk owner: laporan, master, pengeluaran, stok, pengaturan, bayar langganan.
 Kontrak API lengkap ada di [docs/api.md](docs/api.md) (salinan dari repo backend, `docs/api.md`). **Baca dulu sebelum membuat fitur.** Kalau API berubah di backend, salin ulang file itu.
+Perubahan backend yang harus disesuaikan di app ada di [docs/PERUBAHAN.md](docs/PERUBAHAN.md) (salinan `docs/mobile/PERUBAHAN.md` backend): **cek checklist-nya setiap kali file itu diperbarui**, kerjakan yang belum.
 
 ## Stack
 
@@ -29,7 +30,7 @@ Backend lokal (di repo Laravel): `php artisan serve --host=0.0.0.0 --port=8000`.
 HTTP (bukan HTTPS) saat development butuh `android:usesCleartextTraffic="true"`, **hanya** di `android/app/src/debug/AndroidManifest.xml`.
 Base URL hanya dari `--dart-define=API_URL` (`String.fromEnvironment`), jangan di-hardcode.
 
-Login seeder: `owner@laundry.test`, `kasir@laundry.test`, `kurir@laundry.test`, password `password`.
+Login seeder (toko "Laundry Demo"): `owner@laundry.test`, `kasir@laundry.test`, `kurir@laundry.test`, password `password`. (`admin@laundry.test` = superadmin, hanya web, ditolak di app.)
 
 ## Struktur
 
@@ -76,7 +77,7 @@ Satu folder per fitur. Tanpa layer repository/usecase/clean-architecture: provid
 | owner, kasir | Beranda · Order · **Baru** (FAB tengah) · Pelanggan · Menu |
 | kurir | Tugas · Profil |
 
-Halaman khusus owner (laporan, pengeluaran, bahan, layanan/parfum/metode/user, pengaturan) ada di **Menu**; opsional, karena back office utama owner ada di web (cukup link "Buka di web").
+Owner **wajib** bisa memakai semua fitur order di app (web tidak punya halaman order). Halaman back office owner (laporan, pengeluaran, bahan, layanan/parfum/metode/user, pengaturan) ada di **Menu**; opsional, karena utamanya di web (cukup link "Buka di web"). Bayar/perpanjang langganan **hanya di web**.
 
 ## Desain
 
