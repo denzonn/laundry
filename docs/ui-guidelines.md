@@ -41,7 +41,7 @@ Pengguna utama: kasir di meja laundry memakai HP (360–430px) atau tablet (768�
    Kelas yang dibuat di JS → masukkan `safelist` di `tailwind.config.js`.
 10. **Angka uang** selalu `formatRupiah()`; input nominal format ribuan saat diketik, kirim `getNominal()`.
 
-## Halaman Order Baru (paling penting)
+## Halaman Order Baru (paling penting) — sekarang hanya di aplikasi Android, panduan ini tetap berlaku untuk desain di app
 
 - HP: satu kolom berurutan → Pelanggan → Item → Ringkasan & Bayar (sticky total di bawah + tombol Simpan).
 - Tablet/Desktop: kiri form pelanggan + item, kanan ringkasan sticky (`md:grid-cols-5`, kiri `col-span-3`, kanan `col-span-2`).

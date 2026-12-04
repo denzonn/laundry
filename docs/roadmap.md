@@ -105,9 +105,22 @@ Tujuan: login → dashboard kosong jalan tanpa error.
 - [ ] Multi cabang/outlet (`outlet_id` di order, user, pengeluaran) — menunggu keputusan owner
 - [x] Antar-jemput & kurir — role `kurir` (login hanya ke **Tugas Saya** `tugas` & Profil), tabel `pengiriman` (jemput/antar, jadwal, kurir, status `dijadwalkan → dalam_perjalanan → selesai` / `batal`). Jadwal dibuat di Detail Order bagian "Antar / Jemput"; papan **Antar Jemput** (`pengiriman`, owner+kasir) per tanggal/status/kurir untuk tugaskan ulang. Kurir hanya melihat sisa tagihan, pembayaran tetap dicatat kasir
 - [x] Member / poin — default **mati**, aktifkan di Pengaturan Toko → "Member & Poin" (default 1 poin per Rp10.000, 1 poin = Rp100). Poin didapat saat order `diambil`, ditukar di Order Baru, dikembalikan bila order batal; jejak di `riwayat_poin`. **Paket deposit/saldo belum**
-- [x] Inventori bahan (stok deterjen, parfum, plastik) — halaman **Stok Bahan** (`bahan`, owner, grup Gudang): tabung stok vs minimum, Masuk / Pakai / Stok opname via `Bahan::mutasi()`, riwayat 30 terakhir, banner stok menipis di dashboard owner. Default di `BahanSeeder`. Belum terhubung otomatis ke order (pemakaian dicatat manual)
-- [x] WhatsApp API otomatis (Fonnte, via queue) — job `KirimWhatsapp` saat order masuk & siap diambil, default **mati** (`WA_AUTO_SEND`, `WA_FONNTE_TOKEN` di `.env`). Tombol wa.me manual tetap ada. Wablas belum
+- [x] Inventori bahan (stok deterjen, parfum, plastik) — halaman **Stok Bahan** (`bahan`, owner, grup Gudang): tabung stok vs minimum, Masuk / Pakai / Stok opname via `Bahan::mutasi()`, riwayat 30 terakhir, banner stok menipis di dashboard owner. Default di `Bahan::DEFAULT` (dipasang `Pengaturan::isiDataAwal()`). Belum terhubung otomatis ke order (pemakaian dicatat manual)
+- [~] WhatsApp API otomatis (Fonnte) — **dihapus** (tidak dipakai di SaaS); WA hanya tombol wa.me manual
 - [x] PWA (install di HP, ikon home screen) — `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, ikon di `public/icons/`
+
+## Fase 8 — SaaS Multi-toko & Aplikasi Android
+
+- [x] API v1 untuk aplikasi Android (Sanctum), kontrak di `docs/api.md`, CLAUDE.md Flutter di `docs/mobile/CLAUDE.md`
+- [x] Multi-toko: `pengaturan` = toko (tenant), `toko_id` + global scope fail-closed di semua tabel data, unique per toko, lacak `/lacak/{slug}/{kode}`
+- [x] Web hanya owner & superadmin; kasir & kurir hanya aplikasi Android (login web ditolak)
+- [x] Halaman operasional dihapus dari web (order, pelanggan, antar-jemput, struk) — hanya di aplikasi; dashboard & piutang web jadi ringkasan read-only
+- [x] Pendaftaran toko `/daftar` (trial 7 hari paket Pro + data awal)
+- [x] Paket bulanan Basic Rp20rb / Pro Rp45rb / Bisnis Rp75rb (`config/paket.php`): batas user & fitur (antar-jemput, stok bahan, laba rugi); langganan habis → web diarahkan ke Langganan, API 402
+- [x] Bayar langganan QRIS Midtrans (Core API) + webhook bersignature, perpanjang dari sisa masa aktif
+- [x] Superadmin `/admin/toko`: daftar toko, perpanjang manual (tunai/transfer)
+- [ ] Laporan web lebih lengkap: export Excel/PDF, banding periode lalu, per kasir, pelanggan teratas, jam sibuk
+- [ ] Email pengingat langganan H-3 & lupa password
 
 ---
 

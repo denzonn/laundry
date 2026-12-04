@@ -9,19 +9,20 @@ use App\Models\User;
 it('renders all master pages for owner', function () {
     $owner = User::factory()->owner()->create();
 
-    foreach (['/layanan', '/pelanggan', '/parfum', '/metode-pembayaran'] as $url) {
+    foreach (['/layanan', '/parfum', '/metode-pembayaran'] as $url) {
         $this->actingAs($owner)->get($url)->assertOk();
         $this->actingAs($owner)->getJson("$url/data")->assertOk();
     }
 });
 
-it('lets kasir manage pelanggan but not other masters', function () {
+it('lets kasir manage pelanggan but not other masters (web is owner only)', function () {
     $kasir = User::factory()->create();
 
-    $this->actingAs($kasir)->get('/pelanggan')->assertOk();
-    $this->actingAs($kasir)->get('/layanan')->assertForbidden();
-    $this->actingAs($kasir)->get('/parfum')->assertForbidden();
-    $this->actingAs($kasir)->get('/metode-pembayaran')->assertForbidden();
+    $this->actingAs($kasir)->get('/layanan')->assertForbidden(); // web hanya owner
+    $this->actingAs($kasir)->getJson('/api/v1/pelanggan')->assertOk();
+    $this->actingAs($kasir)->getJson('/api/v1/layanan')->assertForbidden();
+    $this->actingAs($kasir)->getJson('/api/v1/parfum')->assertForbidden();
+    $this->actingAs($kasir)->getJson('/api/v1/metode-pembayaran')->assertForbidden();
 });
 
 it('validates satuan against kategori and saves layanan', function () {
@@ -41,15 +42,15 @@ it('validates satuan against kategori and saves layanan', function () {
 it('normalizes pelanggan phone and keeps it unique', function () {
     $kasir = User::factory()->create();
 
-    $res = $this->actingAs($kasir)->postJson('/pelanggan', ['nama' => 'Budi', 'no_hp' => '0812-3456-7890'])->assertOk();
+    $res = $this->actingAs($kasir)->postJson('/api/v1/pelanggan', ['nama' => 'Budi', 'no_hp' => '0812-3456-7890'])->assertOk();
     expect($res->json('data.no_hp'))->toBe('6281234567890');
 
-    $this->actingAs($kasir)->postJson('/pelanggan', ['nama' => 'Budi 2', 'no_hp' => '+62 812 3456 7890'])
+    $this->actingAs($kasir)->postJson('/api/v1/pelanggan', ['nama' => 'Budi 2', 'no_hp' => '+62 812 3456 7890'])
         ->assertJsonValidationErrors('no_hp');
 
     // update diri sendiri dengan nomor yang sama tetap boleh
     $id = $res->json('data.id');
-    $this->actingAs($kasir)->putJson("/pelanggan/$id", ['nama' => 'Budi S', 'no_hp' => '081234567890'])->assertOk();
+    $this->actingAs($kasir)->putJson("/api/v1/pelanggan/$id", ['nama' => 'Budi S', 'no_hp' => '081234567890'])->assertOk();
 });
 
 it('searches pelanggan by name or local phone format', function () {
@@ -57,8 +58,8 @@ it('searches pelanggan by name or local phone format', function () {
     Pelanggan::create(['nama' => 'Budi', 'no_hp' => '081234567890']);
     Pelanggan::create(['nama' => 'Siti', 'no_hp' => '085600001111']);
 
-    expect($this->actingAs($kasir)->getJson('/pelanggan/data?search=budi')->json('total'))->toBe(1);
-    expect($this->actingAs($kasir)->getJson('/pelanggan/data?search=0856')->json('data.0.nama'))->toBe('Siti');
+    expect($this->actingAs($kasir)->getJson('/api/v1/pelanggan?search=budi')->json('total'))->toBe(1);
+    expect($this->actingAs($kasir)->getJson('/api/v1/pelanggan?search=0856')->json('data.0.nama'))->toBe('Siti');
 });
 
 it('keeps at least one active payment method', function () {

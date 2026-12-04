@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bahan;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -70,7 +71,7 @@ class BahanController extends Controller
     private function validasi(Request $request, ?Bahan $bahan = null): array
     {
         return $request->validate([
-            'nama' => ['required', 'string', 'max:50', Rule::unique('bahan')->ignore($bahan)],
+            'nama' => ['required', 'string', 'max:50', Rule::unique('bahan')->where('toko_id', Pengaturan::idAktif())->ignore($bahan)],
             'satuan' => ['required', 'string', 'max:20'],
             'stok_minimum' => ['required', 'numeric', 'min:0', 'max:99999999'],
         ], [], ['stok_minimum' => 'stok minimum']);

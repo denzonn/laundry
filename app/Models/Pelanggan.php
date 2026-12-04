@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
 class Pelanggan extends Model
 {
+    use MilikToko;
+
     protected $table = 'pelanggan';
 
     protected $fillable = ['nama', 'no_hp', 'alamat', 'catatan'];

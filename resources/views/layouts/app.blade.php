@@ -43,23 +43,25 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
-                    @if (!auth()->user()->isKurir() && Route::has('order.create') && !request()->routeIs('order.create'))
-                        <a href="{{ route('order.create') }}"
-                            class="hidden h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white shadow-sm shadow-primary/30 hover:bg-primary_hover lg:flex">
-                            <i class="fa-solid fa-plus"></i> Order Baru
-                        </a>
-                    @endif
                     @include('includes.navbar')
                 </div>
 
             </header>
 
             <main class="flex-1 min-w-0 overflow-x-clip p-4 md:p-6 lg:p-8 {{ View::hasSection('no_bottom_nav') ? '' : 'pb-28' }} lg:pb-8 print:p-0">
+                @php $tokoAktif = \App\Models\Pengaturan::$aktif; @endphp
+                @if ($tokoAktif && auth()->user()->isOwner() && $tokoAktif->sisaHari() <= 7 && !request()->routeIs('langganan*'))
+                    <a href="{{ route('langganan') }}" class="mb-4 flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 print:hidden">
+                        <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+                        <span class="flex-1">Langganan {{ $tokoAktif->paketInfo()['nama'] }} berakhir dalam <b>{{ $tokoAktif->sisaHari() }} hari</b>.</span>
+                        <span class="font-semibold text-primary">Perpanjang</span>
+                    </a>
+                @endif
                 @yield('content')
             </main>
 
             <footer class="hidden border-t border-slate-200/70 px-8 py-4 text-xs text-slate-400 lg:flex lg:items-center lg:justify-between print:hidden">
-                <span>© {{ date('Y') }} {{ \App\Models\Pengaturan::toko()->nama_toko }}</span>
+                <span>© {{ date('Y') }} {{ \App\Models\Pengaturan::$aktif?->nama_toko ?? config('app.name') }}</span>
                 <span>v1.0.0</span>
             </footer>
 

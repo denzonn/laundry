@@ -2,8 +2,6 @@
 
 @section('title', 'Login - ' . config('app.name'))
 
-@php $toko = \App\Models\Pengaturan::toko(); @endphp
-
 @section('content')
     <div class="grid min-h-[100dvh] bg-background lg:grid-cols-2">
 
@@ -17,10 +15,10 @@
 
             <div class="relative mx-auto max-w-md lg:mx-0 lg:max-w-lg">
                 <div class="flex items-center gap-3">
-                    <img src="{{ $toko->logo ? asset('storage/' . $toko->logo) : asset('icons/icon-192.png') }}"
+                    <img src="{{ asset('icons/icon-192.png') }}"
                         class="h-12 w-12 rounded-2xl bg-white object-contain p-1 shadow-lg lg:h-16 lg:w-16" alt="">
                     <div>
-                        <p class="text-lg font-bold leading-tight lg:text-2xl">{{ $toko->nama_toko }}</p>
+                        <p class="text-lg font-bold leading-tight lg:text-2xl">{{ config('app.name') }}</p>
                         <p class="text-xs text-sky-100/80 lg:text-sm">Laundry Management System</p>
                     </div>
                 </div>
@@ -52,7 +50,7 @@
                     <span class="h-1.5 w-1.5 rounded-full bg-primary"></span> Masuk ke akun
                 </span>
                 <h2 class="mt-3 text-2xl font-bold text-slate-800">Selamat datang 👋</h2>
-                <p class="mt-1 text-sm text-slate-500">Masukkan email dan password Anda.</p>
+                <p class="mt-1 text-sm text-slate-500">Web untuk owner. Kasir & kurir memakai aplikasi Android.</p>
 
                 <form action="{{ route('login') }}" method="POST" class="mt-6 space-y-5">
                     @csrf
@@ -101,11 +99,10 @@
                     <i class="fa-solid fa-mobile-screen-button"></i> Download aplikasi ke HP
                 </a>
 
-                @if (Route::has('lacak'))
-                    <a href="{{ route('lacak') }}" class="mt-3 flex h-11 items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 text-sm text-slate-500 hover:border-primary hover:text-primary">
-                        <i class="fa-solid fa-magnifying-glass-location"></i> Lacak cucian tanpa login
-                    </a>
-                @endif
+                <p class="mt-6 text-center text-sm text-slate-500">
+                    Punya laundry?
+                    <a href="{{ route('daftar') }}" class="font-semibold text-primary hover:underline">Daftar gratis {{ config('paket.trial_hari') }} hari</a>
+                </p>
             </div>
         </div>
     </div>

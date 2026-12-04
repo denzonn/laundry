@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Middleware\CekLangganan;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SetTokoAktif;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,7 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['role' => RoleMiddleware::class]);
+        $middleware->alias(['role' => RoleMiddleware::class, 'langganan' => CekLangganan::class]);
+
+        // SaaS: toko aktif dari user login, SEBELUM route model binding (agar {order} dll. ikut terbatas per toko)
+        $middleware->web(append: SetTokoAktif::class);
+        $middleware->api(append: SetTokoAktif::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetTokoAktif::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // API Android: error selalu JSON (401/403/404/422), tanpa bergantung header Accept

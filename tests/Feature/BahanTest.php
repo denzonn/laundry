@@ -2,7 +2,6 @@
 
 use App\Models\Bahan;
 use App\Models\User;
-use Database\Seeders\BahanSeeder;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -78,15 +77,15 @@ it('detects low stock and shows it on owner dashboard only', function () {
         ->and($hanger->fresh()->menipis)->toBeFalse();
 
     $this->actingAs($this->owner)->get('/dashboard')->assertSee('Stok menipis:')->assertSee('Deterjen cair');
-    $this->actingAs($this->kasir)->get('/dashboard')->assertDontSee('Stok menipis:');
+    $this->actingAs($this->kasir)->getJson('/api/v1/dashboard')->assertJsonMissingPath('bahanMenipis');
 
     $this->deterjen->mutasi('masuk', 20, $this->owner);
     $this->actingAs($this->owner)->get('/dashboard')->assertDontSee('Stok menipis:');
 });
 
-it('seeds default bahan idempotently', function () {
-    $this->seed(BahanSeeder::class);
-    $this->seed(BahanSeeder::class);
+it('fills default data for a new toko idempotently', function () {
+    $this->toko->isiDataAwal();
+    $this->toko->isiDataAwal();
 
     expect(Bahan::count())->toBe(4); // Deterjen cair sudah ada dari beforeEach
 });

@@ -13,10 +13,6 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        if ($request->user()->isKurir()) {
-            return redirect()->route('tugas');
-        }
-
         $data = [
             'orderHariIni' => Order::whereDate('tanggal_masuk', today())->where('status', '!=', 'batal')->count(),
             'antrian' => Order::whereIn('status', ['antrian', 'dicuci', 'disetrika', 'siap_diambil'])

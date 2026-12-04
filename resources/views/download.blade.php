@@ -1,12 +1,11 @@
 {{-- Halaman publik "download" aplikasi = pasang PWA ke layar utama (Android/iOS/desktop). --}}
-@php $toko = \App\Models\Pengaturan::toko(); @endphp
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Download Aplikasi - {{ $toko->nama_toko }}</title>
+    <title>Download Aplikasi - {{ config('app.name') }}</title>
     @include('includes.style')
     @include('includes.pwa')
 </head>
@@ -20,7 +19,7 @@
 
         <div class="relative mx-auto max-w-3xl text-center">
             <img src="{{ asset('icons/icon-192.png') }}" alt="" class="mx-auto h-24 w-24 rounded-[28px] shadow-2xl shadow-black/30 ring-4 ring-white/20">
-            <h1 class="mt-5 text-2xl font-bold md:text-3xl">{{ $toko->nama_toko }}</h1>
+            <h1 class="mt-5 text-2xl font-bold md:text-3xl">{{ config('app.name') }}</h1>
             <p class="mt-1 text-sm text-sky-100/80">Aplikasi kasir laundry · Android, iPhone & komputer</p>
             <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs">
                 <span class="rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15"><i class="fa-solid fa-feather mr-1"></i>Ringan, &lt; 1 MB</span>
@@ -31,6 +30,18 @@
     </header>
 
     <main class="relative mx-auto -mt-20 max-w-3xl px-4 pb-12">
+        {{-- Aplikasi Android untuk kasir & kurir (web hanya untuk owner) --}}
+        @if (config('app.android_url'))
+            <a href="{{ config('app.android_url') }}" class="mb-4 flex items-center gap-4 rounded-3xl bg-white p-5 shadow-xl shadow-primary/10 ring-1 ring-slate-100 hover:ring-primary/30">
+                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl text-white"><i class="fa-brands fa-android"></i></span>
+                <span class="min-w-0 flex-1">
+                    <span class="block font-bold">Aplikasi Android untuk Kasir & Kurir</span>
+                    <span class="block text-sm text-slate-500">Order, pembayaran, struk Bluetooth & tugas antar-jemput.</span>
+                </span>
+                <i class="fa-solid fa-download text-primary"></i>
+            </a>
+        @endif
+
         <div class="grid gap-4 md:grid-cols-5">
 
             {{-- KARTU PASANG --}}
@@ -40,7 +51,7 @@
                 <div data-state="installed" class="hidden text-center">
                     <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-2xl text-primary"><i class="fa-solid fa-circle-check"></i></span>
                     <h2 class="mt-3 text-lg font-bold">Aplikasi sudah terpasang</h2>
-                    <p class="mt-1 text-sm text-slate-500">Buka dari ikon <b>{{ $toko->nama_toko }}</b> di layar utama.</p>
+                    <p class="mt-1 text-sm text-slate-500">Buka dari ikon <b>{{ config('app.name') }}</b> di layar utama.</p>
                     <a href="{{ route('dashboard') }}" class="mt-5 flex h-12 items-center justify-center rounded-xl bg-primary font-semibold text-white hover:bg-primary_hover">Buka Aplikasi</a>
                 </div>
 
@@ -98,7 +109,6 @@
 
         <p class="mt-8 text-center text-sm text-slate-500">
             Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-primary">Masuk</a>
-            · <a href="{{ route('lacak') }}" class="font-semibold text-primary">Lacak cucian</a>
         </p>
     </main>
 

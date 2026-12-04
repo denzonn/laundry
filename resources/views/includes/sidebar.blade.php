@@ -1,39 +1,37 @@
 @php
     // Menu tampil otomatis begitu route-nya terdaftar (lihat docs/roadmap.md).
-    // Elemen ke-4 = daftar role yang boleh melihat; tanpa elemen ke-4 = owner & kasir.
+    // Web hanya untuk owner & superadmin; operasional (order, pelanggan, antar-jemput) di aplikasi Android.
+    // Elemen ke-4 = role yang boleh melihat (default owner); ke-5 = fitur paket (gembok bila tidak termasuk paket).
     $o = ['owner'];
     $menus = [
         '' => [
             ['dashboard', 'Dashboard', 'fa-house'],
-            ['tugas', 'Tugas Saya', 'fa-route', ['kurir']],
-            ['profil', 'Profil', 'fa-user', ['kurir']],
+            ['admin.toko', 'Toko Pelanggan', 'fa-store', ['superadmin']],
+            ['profil', 'Profil', 'fa-user', ['superadmin']],
         ],
-        'Transaksi' => [
-            ['order.create', 'Order Baru', 'fa-plus'],
-            ['order', 'Daftar Order', 'fa-receipt'],
-            ['pengiriman', 'Antar Jemput', 'fa-motorcycle'],
-        ],
+        // order, pelanggan, antar-jemput: hanya di aplikasi Android
         'Master' => [
-            ['pelanggan', 'Pelanggan', 'fa-users'],
             ['layanan', 'Layanan', 'fa-shirt', $o],
             ['parfum', 'Parfum', 'fa-spray-can-sparkles', $o],
             ['metode-pembayaran', 'Metode Bayar', 'fa-wallet', $o],
         ],
         'Keuangan' => [['pengeluaran', 'Pengeluaran', 'fa-money-bill-wave', $o]],
-        'Gudang' => [['bahan', 'Stok Bahan', 'fa-boxes-stacked', $o]],
+        'Gudang' => [['bahan', 'Stok Bahan', 'fa-boxes-stacked', $o, 'stok_bahan']],
         'Laporan' => [
             ['laporan.pendapatan', 'Pendapatan', 'fa-chart-line', $o],
             ['laporan.order', 'Order', 'fa-chart-bar', $o],
             ['laporan.piutang', 'Piutang', 'fa-file-invoice-dollar', $o],
-            ['laporan.laba-rugi', 'Laba Rugi', 'fa-scale-balanced', $o],
+            ['laporan.laba-rugi', 'Laba Rugi', 'fa-scale-balanced', $o, 'laba_rugi'],
         ],
         'Pengaturan' => [
             ['pengaturan', 'Toko', 'fa-store', $o],
             ['user', 'User', 'fa-user-gear', $o],
+            ['langganan', 'Langganan', 'fa-crown', $o],
+            ['download', 'Aplikasi Kasir', 'fa-mobile-screen-button', $o],
         ],
     ];
     $user = auth()->user();
-    $toko = \App\Models\Pengaturan::toko();
+    $toko = \App\Models\Pengaturan::$aktif; // null untuk superadmin
 @endphp
 
 <div class="relative flex h-full flex-col overflow-hidden">
@@ -43,9 +41,9 @@
 
     {{-- LOGO --}}
     <div class="relative flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5 lg:h-[72px]">
-        <img src="{{ $toko->logo ? asset('storage/' . $toko->logo) : asset('icons/icon-192.png') }}" class="h-10 w-10 rounded-xl bg-white object-contain p-0.5" alt="">
+        <img src="{{ $toko?->logo ? asset('storage/' . $toko->logo) : asset('icons/icon-192.png') }}" class="h-10 w-10 rounded-xl bg-white object-contain p-0.5" alt="">
         <div class="min-w-0 flex-1">
-            <h2 class="truncate font-semibold leading-tight">{{ $toko->nama_toko }}</h2>
+            <h2 class="truncate font-semibold leading-tight">{{ $toko?->nama_toko ?? config('app.name') }}</h2>
             <p class="text-xs text-sky-200/70">Laundry Management</p>
         </div>
         <button type="button" data-close-sidebar aria-label="Tutup menu"
@@ -57,7 +55,7 @@
     {{-- MENU --}}
     <nav class="relative flex-1 space-y-6 overflow-y-auto px-3 py-5 [scrollbar-width:thin]">
         @foreach ($menus as $group => $items)
-            @php $items = array_filter($items, fn($m) => Route::has($m[0]) && in_array($user->role, $m[3] ?? ['owner', 'kasir'], true)); @endphp
+            @php $items = array_filter($items, fn($m) => Route::has($m[0]) && in_array($user->role, $m[3] ?? ['owner'], true)); @endphp
             @continue(!$items)
 
             <div>
@@ -66,8 +64,12 @@
                 @endif
 
                 <div class="space-y-0.5">
-                    @foreach ($items as [$route, $label, $icon])
-                        @php $aktif = request()->routeIs($route); @endphp
+                    @foreach ($items as $m)
+                        @php
+                            [$route, $label, $icon] = $m;
+                            $aktif = request()->routeIs($route);
+                            $terkunci = isset($m[4]) && $toko && !$toko->punyaFitur($m[4]);
+                        @endphp
                         <a href="{{ route($route) }}"
                             class="group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm transition
                                 {{ $aktif ? 'bg-white/10 font-semibold text-white' : 'text-sky-100/75 hover:bg-white/5 hover:text-white' }}">
@@ -78,6 +80,9 @@
                                 <i class="fa-solid {{ $icon }} text-[13px]"></i>
                             </span>
                             {{ $label }}
+                            @if ($terkunci)
+                                <i class="fa-solid fa-lock ml-auto text-[11px] text-sky-200/50" title="Tersedia di paket Pro"></i>
+                            @endif
                         </a>
                     @endforeach
                 </div>

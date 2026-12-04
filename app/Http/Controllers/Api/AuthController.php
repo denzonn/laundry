@@ -26,6 +26,7 @@ class AuthController extends Controller
 
         throw_if(! $user || ! Hash::check($data['password'], $user->password), ValidationException::withMessages(['email' => trans('auth.failed')]));
         throw_unless($user->aktif, ValidationException::withMessages(['email' => 'Akun Anda dinonaktifkan. Hubungi owner.']));
+        throw_unless($user->toko_id, ValidationException::withMessages(['email' => 'Akun admin platform hanya bisa masuk lewat web.']));
 
         return response()->json([
             'token' => $user->createToken($data['device_name'])->plainTextToken,
@@ -38,7 +39,14 @@ class AuthController extends Controller
     {
         return response()->json([
             'user' => $request->user(),
-            'toko' => Pengaturan::toko(),
+            'toko' => $toko = Pengaturan::toko(),
+            'langganan' => [
+                'aktif' => $toko->aktif(),
+                'paket' => $toko->paketInfo()['nama'],
+                'aktif_sampai' => $toko->aktif_sampai,
+                'sisa_hari' => $toko->sisaHari(),
+                'fitur' => $toko->paketInfo()['fitur'], // sembunyikan menu yang tidak ada di sini
+            ],
             'status' => [
                 'alur' => Order::ALUR,
                 'order' => Order::LABEL,

@@ -4,6 +4,9 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    // link unduh aplikasi Android kasir/kurir (Play Store atau file APK), tampil di /download
+    'android_url' => env('ANDROID_APP_URL'),
+
     'env' => env('APP_ENV', 'production'),
 
     'debug' => (bool) env('APP_DEBUG', false),

@@ -52,23 +52,19 @@
                     <span class="text-lg font-bold leading-none">{{ $hari }}</span>
                     <span class="text-[10px]">hari</span>
                 </div>
-                <a href="{{ route('order.show', $o) }}" class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1">
                     <p class="truncate font-semibold text-slate-800">{{ $o->pelanggan->nama }}</p>
                     <p class="truncate text-xs text-slate-400"><span class="font-mono">{{ $o->kode }}</span> · {{ $o->tanggal_masuk->translatedFormat('d M Y') }}</p>
                     <div class="mt-1 flex flex-wrap gap-1">
                         <span class="rounded-md px-2 py-0.5 text-[11px] font-medium {{ Order::WARNA[$o->status] }}">{{ Order::LABEL[$o->status] }}</span>
                         <span class="rounded-md px-2 py-0.5 text-[11px] font-medium {{ Order::WARNA[$o->status_bayar] }}">{{ Order::LABEL_BAYAR[$o->status_bayar] }}</span>
                     </div>
-                </a>
+                </div>
                 <div class="flex shrink-0 flex-col items-end gap-2 md:flex-row md:items-center md:gap-4">
                     <div class="text-right">
                         <p class="font-bold text-slate-800">{{ $rp($o->sisa) }}</p>
                         <p class="text-[11px] text-slate-400">dari {{ $rp($o->total) }}</p>
                     </div>
-                    <a href="{{ $o->waUrl('tagihan') }}" target="_blank" title="Kirim pengingat tagihan via WA"
-                        class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-600 text-white hover:bg-green-700 print:hidden">
-                        <i class="fa-brands fa-whatsapp text-lg"></i>
-                    </a>
                 </div>
             </div>
         @empty

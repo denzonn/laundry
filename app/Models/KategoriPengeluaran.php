@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KategoriPengeluaran extends Model
 {
+    use MilikToko;
+
     protected $table = 'kategori_pengeluaran';
 
     protected $fillable = ['nama'];

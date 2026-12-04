@@ -19,7 +19,7 @@ beforeEach(function () {
 /** Order 2 kg kiloan (14.000) + 1 bed cover (25.000) = 39.000, opsional langsung bayar. */
 function orderLaporan($test, int $bayar = 0, ?int $metode = null, array $extra = []): Order
 {
-    $test->actingAs($test->kasir)->postJson('/order', $extra + [
+    $test->actingAs($test->kasir)->postJson('/api/v1/order', $extra + [
         'pelanggan_id' => $test->pelanggan->id,
         'items' => [['layanan_id' => $test->kiloan->id, 'qty' => 2], ['layanan_id' => $test->satuan->id, 'qty' => 1]],
         'bayar' => $bayar ?: null,
@@ -88,8 +88,9 @@ it('lists only unpaid non-batal orders as piutang, oldest first', function () {
 it('shows revenue on dashboard only for owner', function () {
     orderLaporan($this, 12345);
 
-    $this->actingAs($this->kasir)->get('/dashboard')->assertOk()
-        ->assertSee('Order masuk hari ini')->assertDontSee('Pendapatan hari ini')->assertDontSee('12.345');
+    // kasir (aplikasi Android): dashboard tanpa angka pendapatan
+    $this->actingAs($this->kasir)->getJson('/api/v1/dashboard')->assertOk()
+        ->assertJsonPath('orderHariIni', 1)->assertJsonMissingPath('pendapatanHariIni')->assertJsonMissingPath('grafik');
 
     $this->actingAs($this->owner)->get('/dashboard')->assertOk()
         ->assertSee('Pendapatan hari ini')->assertSee('Rp 12.345')->assertViewHas('orderHariIni', 1);
@@ -102,7 +103,7 @@ it('detects terlambat orders on dashboard', function () {
     $siap->update(['estimasi_selesai' => now()->subHour(), 'status' => 'siap_diambil']); // sudah selesai, tidak terlambat
     orderLaporan($this); // estimasi masih di depan
 
-    $res = $this->actingAs($this->kasir)->get('/dashboard')->assertOk()->assertSee($telat->kode);
+    $res = $this->actingAs($this->owner)->get('/dashboard')->assertOk()->assertSee($telat->kode);
 
     expect($res->viewData('terlambat')->pluck('id')->all())->toBe([$telat->id])
         ->and($res->viewData('jumlahTerlambat'))->toBe(1)

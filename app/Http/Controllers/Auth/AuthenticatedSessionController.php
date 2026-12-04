@@ -15,14 +15,18 @@ class AuthenticatedSessionController extends Controller
     {
         return view('auth.login');
     }
+
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return $request->user()->isSuperadmin()
+            ? redirect()->route('admin.toko')
+            : redirect()->intended(route('dashboard', absolute: false));
     }
+
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('web')->logout();

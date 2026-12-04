@@ -28,12 +28,11 @@ return [
         'key' => env('RESEND_KEY'),
     ],
 
-    // Kirim WA otomatis lewat Fonnte (job App\Jobs\KirimWhatsapp). Default mati.
-    'whatsapp' => [
-        'driver' => 'fonnte',
-        'enabled' => (bool) env('WA_AUTO_SEND', false),
-        'token' => env('WA_FONNTE_TOKEN'),
-        'url' => 'https://api.fonnte.com/send',
+    // Langganan SaaS: QRIS Midtrans Core API (App\Models\TagihanLangganan)
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'production' => (bool) env('MIDTRANS_IS_PRODUCTION', false),
+        'qris_acquirer' => env('MIDTRANS_QRIS_ACQUIRER', 'gopay'),
     ],
 
     'slack' => [

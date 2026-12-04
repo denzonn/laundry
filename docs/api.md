@@ -10,10 +10,13 @@ Base URL: `https://<domain>/api/v1` · Semua request & response JSON.
    Authorization: Bearer <token>
    Accept: application/json
    ```
-3. `GET /me` → `{ user, toko, status: { alur, order, bayar, pengiriman } }` (label status, jangan di-hardcode di app).
+3. `GET /me` → `{ user, toko, langganan, status }`:
+   - `status: { alur, order, bayar, pengiriman }` = label status (jangan di-hardcode di app).
+   - `langganan: { aktif, paket, aktif_sampai, sisa_hari, fitur: [...] }` → sembunyikan menu yang fiturnya tidak ada (`antar_jemput`, `stok_bahan`, `laba_rugi`); bila `aktif=false` tampilkan layar "Langganan habis, hubungi owner".
 4. `POST /logout` → mencabut token perangkat ini.
 
 User yang dinonaktifkan owner otomatis kehilangan semua token-nya (app dapat `401` → kembali ke layar login).
+Hanya akun **kasir, kurir, owner** yang bisa login di app (superadmin platform ditolak). Data selalu milik toko user yang login (SaaS multi-toko).
 
 ## Format response
 
@@ -21,7 +24,8 @@ User yang dinonaktifkan owner otomatis kehilangan semua token-nya (app dapat `40
 |---|---|---|
 | 200 | sukses | data, atau `{ message }` untuk aksi |
 | 401 | token salah/kedaluwarsa | `{ message }` → arahkan ke login |
-| 403 | role tidak boleh | `{ message }` |
+| 402 | langganan toko habis | `{ message }` → layar "Langganan habis" (`/me`, `/logout`, `/profil` tetap bisa) |
+| 403 | role tidak boleh / fitur tidak termasuk paket | `{ message }` |
 | 404 | data tidak ada | `{ message }` |
 | 422 | validasi / aturan bisnis | `{ message, errors: { field: [pesan] } }` |
 
@@ -54,7 +58,7 @@ Role: **S** = semua user login, **OK** = owner & kasir, **O** = owner, **K** = k
 | GET | `/order/{id}/struk` | OK | `order` + `toko` (untuk cetak printer Bluetooth) |
 | PATCH | `/order/{id}/status` | OK | `status` (antrian→dicuci→disetrika→siap_diambil→diambil, atau `batal`), `catatan?` |
 | POST | `/order/{id}/bayar` | OK | `jumlah, metode_pembayaran_id, catatan?` |
-| GET | `/pengiriman?tanggal=&status=&kurir=` | OK | jadwal antar-jemput per tanggal |
+| GET | `/pengiriman?tanggal=&status=&kurir=` | OK | jadwal antar-jemput per tanggal (fitur `antar_jemput`) |
 | POST | `/order/{id}/pengiriman` | OK | `jenis (jemput/antar), alamat, jadwal, kurir_id?, biaya?, catatan?` |
 | PUT | `/pengiriman/{id}` | OK | ubah jadwal / kurir |
 
@@ -74,7 +78,7 @@ Harga & total **selalu dihitung server**; app hanya menampilkan perkiraan.
 ### Kurir
 | Method | Path | Role | Keterangan |
 |---|---|---|---|
-| GET | `/tugas` | K | tugas aktif + yang selesai hari ini |
+| GET | `/tugas` | K | tugas aktif + yang selesai hari ini (`tugas[].order.sisa` = tagihan yang ditagih kurir; fitur `antar_jemput`) |
 | PATCH | `/pengiriman/{id}/status` | K, OK | `status`; kurir hanya tugas miliknya |
 
 ### Owner
@@ -86,3 +90,6 @@ Harga & total **selalu dihitung server**; app hanya menampilkan perkiraan.
 | GET/POST, PUT/DELETE `{id}` | `/pengeluaran` | `?bulan=Y-m&kategori=`; kategori: `/pengeluaran/kategori` |
 | GET/POST, PUT/DELETE `{id}` | `/bahan` | stok: `POST /bahan/{id}/mutasi`, `GET /bahan/{id}/riwayat` |
 | GET/PUT | `/pengaturan` | profil toko, struk, template WA, poin |
+
+### Webhook (bukan untuk app)
+`POST /api/midtrans/notifikasi`: notifikasi pembayaran langganan dari Midtrans (diverifikasi `signature_key`). Isi URL ini di dashboard Midtrans → Settings → Payment → Notification URL.

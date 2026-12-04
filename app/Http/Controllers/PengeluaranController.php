@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PengeluaranRequest;
 use App\Models\KategoriPengeluaran;
+use App\Models\Pengaturan;
 use App\Models\Pengeluaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -65,14 +66,14 @@ class PengeluaranController extends Controller
 
     public function kategoriStore(Request $request)
     {
-        KategoriPengeluaran::create($request->validate(['nama' => ['required', 'string', 'max:50', 'unique:kategori_pengeluaran']]));
+        KategoriPengeluaran::create($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('kategori_pengeluaran')->where('toko_id', Pengaturan::idAktif())]]));
 
         return response()->json(['message' => 'Kategori ditambahkan.']);
     }
 
     public function kategoriUpdate(Request $request, KategoriPengeluaran $kategori)
     {
-        $kategori->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('kategori_pengeluaran')->ignore($kategori)]]));
+        $kategori->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('kategori_pengeluaran')->where('toko_id', Pengaturan::idAktif())->ignore($kategori)]]));
 
         return response()->json(['message' => 'Kategori diperbarui.']);
     }

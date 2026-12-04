@@ -18,7 +18,7 @@ beforeEach(function () {
 
 function orderPoin($test, array $extra = [], int $qty = 2)
 {
-    return $test->actingAs($test->kasir)->postJson('/order', $extra + [
+    return $test->actingAs($test->kasir)->postJson('/api/v1/order', $extra + [
         'pelanggan_id' => $test->pelanggan->id,
         'items' => [['layanan_id' => $test->layanan->id, 'qty' => $qty]],
     ]);
@@ -27,7 +27,7 @@ function orderPoin($test, array $extra = [], int $qty = 2)
 function ambil($test, Order $order): void
 {
     foreach (['siap_diambil', 'diambil'] as $s) {
-        $test->actingAs($test->kasir)->patchJson("/order/{$order->id}/status", ['status' => $s])->assertOk();
+        $test->actingAs($test->kasir)->patchJson("/api/v1/order/{$order->id}/status", ['status' => $s])->assertOk();
     }
 }
 
@@ -35,10 +35,10 @@ it('awards poin once when an order is picked up', function () {
     orderPoin($this, ['bayar' => 50000, 'metode_pembayaran_id' => $this->tunai->id])->assertOk(); // total 50.000
     $order = Order::latest('id')->first();
 
-    $this->actingAs($this->kasir)->patchJson("/order/{$order->id}/status", ['status' => 'siap_diambil'])->assertOk();
+    $this->actingAs($this->kasir)->patchJson("/api/v1/order/{$order->id}/status", ['status' => 'siap_diambil'])->assertOk();
     expect($this->pelanggan->fresh()->poin)->toBe(0);
 
-    $this->actingAs($this->kasir)->patchJson("/order/{$order->id}/status", ['status' => 'diambil'])->assertOk();
+    $this->actingAs($this->kasir)->patchJson("/api/v1/order/{$order->id}/status", ['status' => 'diambil'])->assertOk();
     expect($this->pelanggan->fresh()->poin)->toBe(5);
 
     $order->fresh()->beriPoin(); // dipanggil ulang tetap sekali
@@ -68,7 +68,7 @@ it('lets kasir redeem poin and computes the total on the server', function () {
         ->and($this->pelanggan->riwayatPoin()->first()->only('jenis', 'poin', 'saldo_setelah'))
         ->toBe(['jenis' => 'tukar', 'poin' => -100, 'saldo_setelah' => 200]);
 
-    $this->actingAs($this->kasir)->get("/order/{$order->id}/struk")->assertSee('Tukar 100 poin');
+    $this->actingAs($this->kasir)->getJson("/api/v1/order/{$order->id}/struk")->assertJsonPath('order.potongan_poin', 10000);
 });
 
 it('caps redeemed poin by saldo and by subtotal after discount', function () {
@@ -102,7 +102,7 @@ it('refunds redeemed poin when the order is cancelled', function () {
     $order = Order::latest('id')->first();
     expect($this->pelanggan->fresh()->poin)->toBe(50);
 
-    $this->actingAs($this->owner)->patchJson("/order/{$order->id}/status", ['status' => 'batal', 'catatan' => 'Salah input'])->assertOk();
+    $this->actingAs($this->owner)->patchJson("/api/v1/order/{$order->id}/status", ['status' => 'batal', 'catatan' => 'Salah input'])->assertOk();
 
     expect($this->pelanggan->fresh()->poin)->toBe(200)
         ->and($this->pelanggan->riwayatPoin()->first()->jenis)->toBe('batal');
@@ -111,7 +111,7 @@ it('refunds redeemed poin when the order is cancelled', function () {
 it('shows poin saldo in the pelanggan detail json', function () {
     $this->pelanggan->mutasiPoin('dapat', 12, null, 'Bonus');
 
-    $this->actingAs($this->kasir)->getJson("/pelanggan/{$this->pelanggan->id}/orders")
+    $this->actingAs($this->kasir)->getJson("/api/v1/pelanggan/{$this->pelanggan->id}/orders")
         ->assertOk()->assertJsonPath('poin', 12)->assertJsonPath('riwayat_poin.0.keterangan', 'Bonus');
 });
 

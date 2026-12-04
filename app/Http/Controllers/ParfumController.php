@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Parfum;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,14 +21,14 @@ class ParfumController extends Controller
 
     public function store(Request $request)
     {
-        Parfum::create($request->validate(['nama' => ['required', 'string', 'max:50', 'unique:parfum']]));
+        Parfum::create($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('parfum')->where('toko_id', Pengaturan::idAktif())]]));
 
         return response()->json(['message' => 'Parfum ditambahkan.']);
     }
 
     public function update(Request $request, Parfum $parfum)
     {
-        $parfum->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('parfum')->ignore($parfum)]]));
+        $parfum->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('parfum')->where('toko_id', Pengaturan::idAktif())->ignore($parfum)]]));
 
         return response()->json(['message' => 'Parfum diperbarui.']);
     }

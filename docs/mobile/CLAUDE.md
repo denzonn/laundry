@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 Aplikasi Android **Sistem Manajemen Laundry** (Flutter), client dari backend Laravel di repo terpisah (`Laundry`, web + API).
+Backend adalah **SaaS multi-toko**: banyak laundry berlangganan. Aplikasi ini untuk **kasir & kurir**, dan owner untuk semua aksi order (termasuk **batal order**, hanya owner). **Order, pelanggan, antar-jemput & struk HANYA ada di aplikasi** (web tidak punya halaman ini lagi); web hanya untuk owner: laporan, master, pengeluaran, stok, pengaturan, bayar langganan.
 Kontrak API lengkap ada di [docs/api.md](docs/api.md) (salinan dari repo backend, `docs/api.md`). **Baca dulu sebelum membuat fitur.** Kalau API berubah di backend, salin ulang file itu.
 
 ## Stack
@@ -48,12 +49,15 @@ Satu folder per fitur. Tanpa layer repository/usecase/clean-architecture: provid
 
 - Header setiap request: `Authorization: Bearer <token>`, `Accept: application/json`. Dipasang di **satu** interceptor dio.
 - **401** → hapus token, kembali ke Login (token dicabut bila user dinonaktifkan owner).
-- **403** → pesan "tidak punya akses", jangan crash.
+- **402** → langganan toko habis: tampilkan layar penuh "Langganan habis, hubungi owner" dengan tombol Logout & Coba lagi (panggil `/me`). Jangan arahkan ke pembayaran; pembayaran langganan hanya di web owner.
+- **403** → pesan "tidak punya akses" / fitur tidak termasuk paket, jangan crash.
 - **422** → `{ message, errors: { field: [pesan] } }`: tampilkan pesan per field di bawah input; bila tidak ada field yang cocok, tampilkan `message` di snackbar.
 - Aksi sukses → `{ message }`: tampilkan di snackbar.
 - Pagination Laravel: `{ data, current_page, last_page, total }`. Infinite scroll memakai `?page=`. Order 15/halaman, pelanggan 20.
 - Upload file: `POST` multipart (`FormData`) + field `_method=PUT`.
-- Setelah login & saat app dibuka: `GET /me` → simpan `user`, `toko`, `status` (label status). **Label status diambil dari `/me`, jangan di-hardcode.**
+- Setelah login & saat app dibuka: `GET /me` → simpan `user`, `toko`, `langganan`, `status` (label status). **Label status diambil dari `/me`, jangan di-hardcode.**
+- **Fitur per paket**: `langganan.fitur` berisi `antar_jemput`, `stok_bahan`, `laba_rugi`. Menu yang fiturnya tidak ada **disembunyikan** (mis. tanpa `antar_jemput`: tidak ada tombol jadwalkan antar/jemput & tidak ada menu Tugas). Bila `langganan.sisa_hari <= 7`, tampilkan banner kecil "Langganan berakhir dalam X hari" (khusus owner).
+- Login superadmin ditolak server; akun owner/kasir/kurir hanya melihat data tokonya sendiri, app tidak perlu memilih toko.
 
 ## Aturan bisnis: server yang menentukan
 
@@ -72,7 +76,7 @@ Satu folder per fitur. Tanpa layer repository/usecase/clean-architecture: provid
 | owner, kasir | Beranda · Order · **Baru** (FAB tengah) · Pelanggan · Menu |
 | kurir | Tugas · Profil |
 
-Halaman khusus owner (laporan, pengeluaran, bahan, layanan/parfum/metode/user, pengaturan) ada di **Menu**.
+Halaman khusus owner (laporan, pengeluaran, bahan, layanan/parfum/metode/user, pengaturan) ada di **Menu**; opsional, karena back office utama owner ada di web (cukup link "Buka di web").
 
 ## Desain
 
@@ -87,7 +91,7 @@ Samakan dengan web agar terasa satu produk:
 ## Struk (printer thermal Bluetooth)
 
 - Data dari `GET /order/{id}/struk` → `order` + `toko`. Lebar kertas dari `toko.ukuran_struk` (`58` = 32 karakter, `80` = 48 karakter).
-- Isi mengikuti struk web: nama toko, alamat, no HP, kode order, tanggal, item (`nama_layanan qty satuan × harga = subtotal`), diskon, potongan poin, biaya antar, total, dibayar, sisa, `footer_struk`. Tambahkan QR berisi `order.kode` untuk discan.
+- Isi struk (web tidak lagi punya cetak struk, aplikasi satu-satunya): nama toko, alamat, no HP, kode order, tanggal, item (`nama_layanan qty satuan × harga = subtotal`), diskon, potongan poin, biaya antar, total, dibayar, sisa, `footer_struk`. Tambahkan QR berisi `order.kode` untuk discan.
 - Simpan alamat printer terakhir (boleh di `shared_preferences`); izin Bluetooth diminta saat pertama kali mencetak, bukan saat app dibuka.
 
 ## Testing

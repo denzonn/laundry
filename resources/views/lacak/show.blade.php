@@ -37,7 +37,7 @@
         </div>
 
         {{-- form kode --}}
-        <form action="{{ route('lacak') }}" method="GET" class="mt-6 flex gap-2 rounded-full bg-white p-1.5 shadow-lg shadow-sky-900/10">
+        <form action="{{ route('lacak', $toko) }}" method="GET" class="mt-6 flex gap-2 rounded-full bg-white p-1.5 shadow-lg shadow-sky-900/10">
             <input name="kode" value="{{ $order->kode ?? $kode }}" placeholder="Kode order, mis. LND-..." required autocomplete="off"
                 class="h-11 min-w-0 flex-1 rounded-full border-0 px-4 font-mono text-base uppercase focus:ring-2 focus:ring-sky-400">
             <button class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white hover:bg-sky-700" aria-label="Cari">

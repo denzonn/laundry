@@ -8,7 +8,7 @@ it('redirects guests to login', function () {
 });
 
 it('shows dashboard to authenticated users', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->owner()->create())
         ->get('/dashboard')
         ->assertOk();
 });

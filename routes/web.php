@@ -1,17 +1,17 @@
 <?php
 
+use App\Http\Controllers\AdminTokoController;
 use App\Http\Controllers\BahanController;
+use App\Http\Controllers\DaftarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LacakController;
+use App\Http\Controllers\LanggananController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\MetodePembayaranController;
-use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ParfumController;
-use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PengeluaranController;
-use App\Http\Controllers\PengirimanController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -21,45 +21,43 @@ Route::redirect('/', '/dashboard');
 // publik, tanpa login
 Route::view('download', 'download')->name('download');
 
-Route::middleware('throttle:30,1')->group(function () {
-    Route::get('lacak', [LacakController::class, 'index'])->name('lacak');
-    Route::get('lacak/{kode}', [LacakController::class, 'show'])->name('lacak.show');
+Route::middleware('guest')->group(function () {
+    Route::get('daftar', [DaftarController::class, 'create'])->name('daftar');
+    Route::post('daftar', [DaftarController::class, 'store'])->middleware('throttle:5,1')->name('daftar.store');
 });
 
-Route::middleware('auth')->group(function () {
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+// lacak per toko (kode order hanya unik di dalam satu toko)
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('lacak/{toko:slug}', [LacakController::class, 'index'])->name('lacak');
+    Route::get('lacak/{toko:slug}/{kode}', [LacakController::class, 'show'])->name('lacak.show');
+});
 
+/*
+| Web = owner (back office: dashboard ringkas, laporan, master, user, pengeluaran, stok, pengaturan, langganan)
+| & superadmin (pemilik platform). Operasional (order, pelanggan, antar-jemput, struk) HANYA di aplikasi Android
+| (routes/api.php); jangan buat ulang halamannya di web. Login web kasir & kurir ditolak di LoginRequest.
+*/
+Route::middleware('auth')->group(function () {
     Route::get('profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::put('profil/password', [ProfilController::class, 'password'])->name('profil.password');
 
-    // kurir hanya: dashboard (dialihkan ke tugas), profil, tugas, logout
-    Route::middleware('role:owner,kasir')->group(function () {
-        Route::get('pelanggan', [PelangganController::class, 'index'])->name('pelanggan');
-        Route::get('pelanggan/data', [PelangganController::class, 'data'])->name('pelanggan.data');
-        Route::post('pelanggan', [PelangganController::class, 'store'])->name('pelanggan.store');
-        Route::put('pelanggan/{pelanggan}', [PelangganController::class, 'update'])->name('pelanggan.update');
-        Route::delete('pelanggan/{pelanggan}', [PelangganController::class, 'destroy'])->name('pelanggan.destroy');
-        Route::get('pelanggan/{pelanggan}/orders', [PelangganController::class, 'orders'])->name('pelanggan.orders');
-
-        Route::get('order', [OrderController::class, 'index'])->name('order');
-        Route::get('order/data', [OrderController::class, 'data'])->name('order.data');
-        Route::get('order/baru', [OrderController::class, 'create'])->name('order.create');
-        Route::post('order', [OrderController::class, 'store'])->name('order.store');
-        Route::get('order/{order}', [OrderController::class, 'show'])->name('order.show');
-        Route::get('order/{order}/struk', [OrderController::class, 'struk'])->name('order.struk');
-        Route::patch('order/{order}/status', [OrderController::class, 'status'])->name('order.status');
-        Route::post('order/{order}/bayar', [OrderController::class, 'bayar'])->name('order.bayar');
-
-        Route::get('pengiriman', [PengirimanController::class, 'index'])->name('pengiriman');
-        Route::post('order/{order}/pengiriman', [PengirimanController::class, 'store'])->name('pengiriman.store');
-        Route::put('pengiriman/{pengiriman}', [PengirimanController::class, 'update'])->name('pengiriman.update');
+    Route::middleware('role:superadmin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('toko', [AdminTokoController::class, 'index'])->name('toko');
+        Route::post('toko/{toko}/perpanjang', [AdminTokoController::class, 'perpanjang'])->name('toko.perpanjang');
     });
 
-    Route::get('tugas', [PengirimanController::class, 'tugas'])->middleware('role:kurir')->name('tugas');
-    Route::patch('pengiriman/{pengiriman}/status', [PengirimanController::class, 'status'])->name('pengiriman.status'); // kurir: hanya tugasnya
-
+    // langganan tetap bisa dibuka walau masa aktif habis
     Route::middleware('role:owner')->group(function () {
+        Route::get('langganan', [LanggananController::class, 'index'])->name('langganan');
+        Route::post('langganan', [LanggananController::class, 'bayar'])->name('langganan.bayar');
+        Route::get('langganan/{tagihan}', [LanggananController::class, 'show'])->name('langganan.show');
+        Route::get('langganan/{tagihan}/status', [LanggananController::class, 'status'])->name('langganan.status');
+    });
+
+    Route::middleware(['role:owner', 'langganan'])->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
         Route::get('layanan', [LayananController::class, 'index'])->name('layanan');
         Route::get('layanan/data', [LayananController::class, 'data'])->name('layanan.data');
         Route::post('layanan', [LayananController::class, 'store'])->name('layanan.store');
@@ -91,8 +89,7 @@ Route::middleware('auth')->group(function () {
         Route::get('laporan/pendapatan', [LaporanController::class, 'pendapatan'])->name('laporan.pendapatan');
         Route::get('laporan/order', [LaporanController::class, 'order'])->name('laporan.order');
         Route::get('laporan/piutang', [LaporanController::class, 'piutang'])->name('laporan.piutang');
-
-        Route::get('laporan/laba-rugi', [LaporanController::class, 'labaRugi'])->name('laporan.laba-rugi');
+        Route::get('laporan/laba-rugi', [LaporanController::class, 'labaRugi'])->middleware('langganan:laba_rugi')->name('laporan.laba-rugi');
 
         Route::get('pengeluaran', [PengeluaranController::class, 'index'])->name('pengeluaran');
         Route::get('pengeluaran/data', [PengeluaranController::class, 'data'])->name('pengeluaran.data');
@@ -103,13 +100,13 @@ Route::middleware('auth')->group(function () {
         Route::put('pengeluaran/kategori/{kategori}', [PengeluaranController::class, 'kategoriUpdate'])->name('pengeluaran.kategori.update');
         Route::delete('pengeluaran/kategori/{kategori}', [PengeluaranController::class, 'kategoriDestroy'])->name('pengeluaran.kategori.destroy');
 
-        Route::get('bahan', [BahanController::class, 'index'])->name('bahan');
-        Route::get('bahan/data', [BahanController::class, 'data'])->name('bahan.data');
-        Route::post('bahan', [BahanController::class, 'store'])->name('bahan.store');
-        Route::put('bahan/{bahan}', [BahanController::class, 'update'])->name('bahan.update');
-        Route::delete('bahan/{bahan}', [BahanController::class, 'destroy'])->name('bahan.destroy');
-        Route::post('bahan/{bahan}/mutasi', [BahanController::class, 'mutasi'])->name('bahan.mutasi');
-        Route::get('bahan/{bahan}/riwayat', [BahanController::class, 'riwayat'])->name('bahan.riwayat');
+        Route::get('bahan', [BahanController::class, 'index'])->middleware('langganan:stok_bahan')->name('bahan');
+        Route::get('bahan/data', [BahanController::class, 'data'])->middleware('langganan:stok_bahan')->name('bahan.data');
+        Route::post('bahan', [BahanController::class, 'store'])->middleware('langganan:stok_bahan')->name('bahan.store');
+        Route::put('bahan/{bahan}', [BahanController::class, 'update'])->middleware('langganan:stok_bahan')->name('bahan.update');
+        Route::delete('bahan/{bahan}', [BahanController::class, 'destroy'])->middleware('langganan:stok_bahan')->name('bahan.destroy');
+        Route::post('bahan/{bahan}/mutasi', [BahanController::class, 'mutasi'])->middleware('langganan:stok_bahan')->name('bahan.mutasi');
+        Route::get('bahan/{bahan}/riwayat', [BahanController::class, 'riwayat'])->middleware('langganan:stok_bahan')->name('bahan.riwayat');
 
         Route::get('pengaturan', [PengaturanController::class, 'edit'])->name('pengaturan');
         Route::put('pengaturan', [PengaturanController::class, 'update'])->name('pengaturan.update');

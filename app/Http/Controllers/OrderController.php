@@ -14,13 +14,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
+/** Hanya API aplikasi Android (routes/api.php); tidak ada halaman web. */
 class OrderController extends Controller
 {
-    public function index()
-    {
-        return view('order.index');
-    }
-
     public function data(Request $request)
     {
         $base = Order::query()
@@ -48,7 +44,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        return $this->tampil('order.create', [
+        return response()->json([
             'layanan' => Layanan::where('aktif', true)->orderBy('kategori')->orderBy('harga')->get(),
             'parfum' => Parfum::where('aktif', true)->orderBy('nama')->get(),
             'metode' => MetodePembayaran::where('aktif', true)->orderBy('id')->get(),
@@ -120,7 +116,6 @@ class OrderController extends Controller
         return response()->json([
             'message' => "Order {$order->kode} berhasil dibuat.",
             'data' => $order->only('id', 'kode'),
-            'redirect' => route('order.show', [$order, 'baru' => 1]),
         ]);
     }
 
@@ -128,16 +123,17 @@ class OrderController extends Controller
     {
         $order->load(['pelanggan', 'parfum', 'user:id,name', 'items', 'logs.user:id,name', 'pembayaran.metode', 'pembayaran.user:id,name', 'pengiriman.kurir:id,name']);
 
-        return $this->tampil('order.show', [
+        return response()->json([
             'order' => $order,
             'metode' => MetodePembayaran::where('aktif', true)->orderBy('id')->get(),
             'kurir' => User::kurirAktif()->get(['id', 'name']),
-        ] + (request()->is('api/*') ? ['wa' => collect(['masuk', 'selesai', 'tagihan'])->mapWithKeys(fn ($j) => [$j => $order->waUrl($j)])] : []));
+            'wa' => collect(['masuk', 'selesai', 'tagihan'])->mapWithKeys(fn ($j) => [$j => $order->waUrl($j)]),
+        ]);
     }
 
     public function struk(Order $order)
     {
-        return $this->tampil('order.struk', [
+        return response()->json([
             'order' => $order->load(['pelanggan', 'parfum', 'user:id,name', 'items']),
             'toko' => Pengaturan::toko(),
         ]);
@@ -160,7 +156,7 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'jumlah' => ['required', 'integer', 'min:1'],
-            'metode_pembayaran_id' => ['required', Rule::exists('metode_pembayaran', 'id')->where('aktif', true)],
+            'metode_pembayaran_id' => ['required', Rule::exists('metode_pembayaran', 'id')->where('toko_id', Pengaturan::idAktif())->where('aktif', true)],
             'catatan' => ['nullable', 'string', 'max:255'],
         ], [], ['metode_pembayaran_id' => 'metode pembayaran']);
 

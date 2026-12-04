@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\UploadedFile;
@@ -9,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 class Pengeluaran extends Model
 {
+    use MilikToko;
+
     protected $table = 'pengeluaran';
 
     protected $fillable = ['kategori_pengeluaran_id', 'user_id', 'tanggal', 'jumlah', 'keterangan', 'foto_nota'];

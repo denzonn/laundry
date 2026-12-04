@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Jobs\KirimWhatsapp;
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +10,8 @@ use Illuminate\Validation\ValidationException;
 
 class Order extends Model
 {
+    use MilikToko;
+
     /** Urutan alur. 'batal' di luar alur. */
     public const ALUR = ['antrian', 'dicuci', 'disetrika', 'siap_diambil', 'diambil'];
 
@@ -42,24 +44,6 @@ class Order extends Model
     ];
 
     protected $appends = ['sisa'];
-
-    /** WA otomatis (bila diaktifkan di .env): order masuk & saat siap diambil. Dikirim setelah transaksi commit. */
-    protected static function booted(): void
-    {
-        static::created(fn (Order $o) => $o->kirimWaOtomatis('masuk'));
-        static::updated(function (Order $o) {
-            if ($o->wasChanged('status') && $o->status === 'siap_diambil') {
-                $o->kirimWaOtomatis('selesai');
-            }
-        });
-    }
-
-    public function kirimWaOtomatis(string $jenis): void
-    {
-        if (KirimWhatsapp::aktif()) {
-            KirimWhatsapp::dispatch($this->id, $jenis)->afterCommit();
-        }
-    }
 
     public function pelanggan(): BelongsTo
     {
@@ -197,7 +181,8 @@ class Order extends Model
     public function pesanWa(string $jenis): string
     {
         $rp = fn (int $v) => 'Rp '.number_format($v, 0, ',', '.');
-        $template = $jenis === 'tagihan' ? self::TEMPLATE_TAGIHAN : Pengaturan::toko()->{'template_wa_'.$jenis};
+        $toko = Pengaturan::idAktif() === $this->toko_id ? Pengaturan::toko() : $this->toko; // job/antar-toko: dari relasi
+        $template = $jenis === 'tagihan' ? self::TEMPLATE_TAGIHAN : $toko->{'template_wa_'.$jenis};
 
         return strtr((string) $template, [
             '{nama}' => $this->pelanggan->nama,
@@ -205,7 +190,7 @@ class Order extends Model
             '{total}' => $rp($this->total),
             '{sisa}' => $rp($this->sisa),
             '{estimasi}' => $this->estimasi_selesai->translatedFormat('d M Y H:i'),
-            '{link}' => route('lacak.show', $this->kode),
+            '{link}' => route('lacak.show', [$toko, $this->kode]),
         ]);
     }
 

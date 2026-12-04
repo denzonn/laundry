@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Validation\ValidationException;
 
 class Pengiriman extends Model
 {
+    use MilikToko;
+
     protected $table = 'pengiriman';
 
     /** Alur maju: status sekarang → status berikutnya. 'batal' aksi terpisah (owner/kasir). */

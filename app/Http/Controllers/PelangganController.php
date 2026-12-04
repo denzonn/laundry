@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
+/** Hanya API aplikasi Android (routes/api.php); tidak ada halaman web. */
 class PelangganController extends Controller
 {
-    public function index()
-    {
-        return view('pelanggan.index');
-    }
-
     public function data(Request $request)
     {
         return Pelanggan::cari($request->search)->orderBy('nama')->paginate(20);
@@ -57,7 +54,7 @@ class PelangganController extends Controller
 
         return $request->validate([
             'nama' => ['required', 'string', 'max:100'],
-            'no_hp' => ['required', 'digits_between:9,15', Rule::unique('pelanggan')->ignore($pelanggan)],
+            'no_hp' => ['required', 'digits_between:9,15', Rule::unique('pelanggan')->where('toko_id', Pengaturan::idAktif())->ignore($pelanggan)],
             'alamat' => ['nullable', 'string', 'max:255'],
             'catatan' => ['nullable', 'string', 'max:255'],
         ], ['no_hp.unique' => 'No HP ini sudah terdaftar sebagai pelanggan lain.'], ['no_hp' => 'no HP']);

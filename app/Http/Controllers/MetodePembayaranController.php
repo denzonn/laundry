@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MetodePembayaran;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,14 +21,14 @@ class MetodePembayaranController extends Controller
 
     public function store(Request $request)
     {
-        MetodePembayaran::create($request->validate(['nama' => ['required', 'string', 'max:50', 'unique:metode_pembayaran']]));
+        MetodePembayaran::create($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('metode_pembayaran')->where('toko_id', Pengaturan::idAktif())]]));
 
         return response()->json(['message' => 'Metode pembayaran ditambahkan.']);
     }
 
     public function update(Request $request, MetodePembayaran $metode)
     {
-        $metode->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('metode_pembayaran')->ignore($metode)]]));
+        $metode->update($request->validate(['nama' => ['required', 'string', 'max:50', Rule::unique('metode_pembayaran')->where('toko_id', Pengaturan::idAktif())->ignore($metode)]]));
 
         return response()->json(['message' => 'Metode pembayaran diperbarui.']);
     }

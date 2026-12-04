@@ -58,6 +58,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Web hanya untuk owner & superadmin; kasir & kurir memakai aplikasi Android
+        if (in_array(Auth::user()->role, ['kasir', 'kurir'], true)) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun kasir & kurir memakai aplikasi Android. Unduh di halaman Download aplikasi.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

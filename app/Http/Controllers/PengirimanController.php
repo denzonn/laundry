@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Pengaturan;
 use App\Models\Pengiriman;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
+/** Hanya API aplikasi Android (routes/api.php); tidak ada halaman web. */
 class PengirimanController extends Controller
 {
     /** Owner/kasir: semua jadwal antar-jemput, filter tanggal/status/kurir lewat query string. */
@@ -23,7 +25,7 @@ class PengirimanController extends Controller
             ->orderBy('jadwal')
             ->get();
 
-        return $this->tampil('pengiriman.index', [
+        return response()->json([
             'tanggal' => $tanggal,
             'list' => $list,
             'kurir' => User::kurirAktif()->get(['id', 'name']),
@@ -32,7 +34,7 @@ class PengirimanController extends Controller
         ]);
     }
 
-    /** Kurir: tugas miliknya yang masih aktif, dikelompokkan hari ini / besok / nanti di view. */
+    /** Kurir: tugas miliknya yang masih aktif + yang selesai hari ini (dikelompokkan di aplikasi). */
     public function tugas(Request $request)
     {
         $tugas = Pengiriman::with(['order:id,kode,pelanggan_id,total,dibayar', 'order.pelanggan:id,nama,no_hp'])
@@ -41,7 +43,7 @@ class PengirimanController extends Controller
             ->orderBy('jadwal')
             ->get();
 
-        return $this->tampil('pengiriman.tugas', ['tugas' => $tugas]);
+        return response()->json(['tugas' => $tugas]);
     }
 
     public function store(Request $request, Order $order)
@@ -80,7 +82,7 @@ class PengirimanController extends Controller
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'kurir_id' => ['nullable', Rule::exists('users', 'id')->where('role', 'kurir')->where('aktif', true)],
+            'kurir_id' => ['nullable', Rule::exists('users', 'id')->where('toko_id', Pengaturan::idAktif())->where('role', 'kurir')->where('aktif', true)],
             'alamat' => ['required', 'string', 'max:255'],
             'jadwal' => ['required', 'date'],
             'biaya' => ['nullable', 'integer', 'min:0', 'max:10000000'],

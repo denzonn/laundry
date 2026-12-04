@@ -16,7 +16,7 @@
         'disetrika' => ['Setrika', 'fa-shirt', 'bg-amber-500'],
         'siap_diambil' => ['Siap', 'fa-box-open', 'bg-emerald-500'],
     ];
-    $isOwner = auth()->user()->isOwner();
+    $isOwner = true; // web hanya owner (kasir memakai aplikasi Android)
 @endphp
 
 @section('content')
@@ -48,14 +48,6 @@
                         <p class="text-[11px] text-amber-200"><i class="fa-solid fa-file-invoice-dollar mr-1"></i>Total piutang</p>
                         <p class="mt-0.5 truncate text-xl font-bold md:text-2xl">{{ $rp($piutang) }}</p>
                     </a>
-                @else
-                    <a href="{{ route('order', ['status' => 'siap_diambil']) }}" class="col-span-2 flex items-center justify-between rounded-2xl bg-white p-3.5 text-primary shadow-lg">
-                        <span>
-                            <span class="block text-[11px] text-slate-500"><i class="fa-solid fa-box-open mr-1"></i>Siap diambil</span>
-                            <span class="mt-0.5 block text-3xl font-bold">{{ $antrian['siap_diambil'] ?? 0 }}</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-right text-primary/40"></i>
-                    </a>
                 @endif
             </div>
         </div>
@@ -72,11 +64,10 @@
 
     {{-- ANTAR-JEMPUT HARI INI (termasuk yang terlewat) --}}
     @if ($antarJemput)
-        <a href="{{ route('pengiriman') }}" class="mt-3 flex min-h-[44px] items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-800 hover:bg-sky-100">
+        <div class="mt-3 flex min-h-[44px] items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-800">
             <i class="fa-solid fa-motorcycle shrink-0 text-sky-500"></i>
             <span class="min-w-0 flex-1 truncate"><b>{{ $antarJemput }} antar/jemput</b> belum selesai hari ini</span>
-            <i class="fa-solid fa-chevron-right shrink-0 text-xs text-sky-400"></i>
-        </a>
+        </div>
     @endif
 
     {{-- PIPA ANTRIAN --}}
@@ -84,13 +75,13 @@
         <h3 class="mb-2 text-sm font-semibold uppercase tracking-wider text-slate-500">Cucian berjalan</h3>
         <div class="grid grid-cols-4 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             @foreach ($pipa as $status => [$label, $icon, $warna])
-                <a href="{{ route('order', ['status' => $status]) }}"
-                    class="relative flex min-h-[88px] flex-col items-center justify-center gap-1 px-1 py-3 text-center hover:bg-slate-50 {{ $loop->last ? '' : 'border-r border-dashed border-slate-200' }}">
+                <div
+                    class="relative flex min-h-[88px] flex-col items-center justify-center gap-1 px-1 py-3 text-center {{ $loop->last ? '' : 'border-r border-dashed border-slate-200' }}">
                     <span class="absolute inset-x-0 top-0 h-1 {{ $warna }}"></span>
                     <i class="fa-solid {{ $icon }} text-primary/40"></i>
                     <span class="text-2xl font-bold text-slate-800">{{ $antrian[$status] ?? 0 }}</span>
                     <span class="text-[11px] font-medium text-slate-500">{{ $label }}</span>
-                </a>
+                </div>
             @endforeach
         </div>
     </section>
@@ -102,7 +93,7 @@
                 <i class="fa-solid fa-fire"></i> Lewat estimasi
             </h3>
             @forelse ($terlambat as $o)
-                <a href="{{ route('order.show', $o) }}" class="mb-2 flex min-h-[56px] items-center gap-3 rounded-xl border border-red-100 bg-red-50/60 px-4 py-3 hover:bg-red-50">
+                <div class="mb-2 flex min-h-[56px] items-center gap-3 rounded-xl border border-red-100 bg-red-50/60 px-4 py-3">
                     <div class="min-w-0 flex-1">
                         <p class="truncate font-semibold text-slate-800">{{ $o->pelanggan->nama }}</p>
                         <p class="font-mono text-xs text-slate-500">{{ $o->kode }}</p>
@@ -111,7 +102,7 @@
                         <span class="rounded-md px-2 py-0.5 text-xs font-medium {{ \App\Models\Order::WARNA[$o->status] }}">{{ \App\Models\Order::LABEL[$o->status] }}</span>
                         <p class="mt-1 text-xs font-semibold text-red-600">{{ $o->estimasi_selesai->locale('id')->diffForHumans(['parts' => 1]) }}</p>
                     </div>
-                </a>
+                </div>
             @empty
                 <div class="flex items-center gap-3 rounded-xl border border-dashed border-emerald-200 bg-white px-4 py-5 text-sm text-slate-500">
                     <i class="fa-solid fa-face-smile-beam text-2xl text-emerald-400"></i> Semua cucian masih sesuai jadwal.
@@ -124,21 +115,14 @@
 
         {{-- SIAP DIAMBIL --}}
         <section>
-            <h3 class="mb-2 flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-emerald-600">
-                <span><i class="fa-solid fa-bell mr-1"></i> Menunggu diambil</span>
-                <a href="{{ route('order', ['status' => 'siap_diambil']) }}" class="flex h-11 items-center text-xs normal-case tracking-normal text-slate-400 hover:text-slate-600">Lihat semua</a>
+            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wider text-emerald-600">
+                <i class="fa-solid fa-bell mr-1"></i> Menunggu diambil
             </h3>
             <div class="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 @forelse ($siap as $o)
-                    <div class="flex items-center gap-3 px-4 py-2">
-                        <a href="{{ route('order.show', $o) }}" class="min-w-0 flex-1 py-1">
-                            <p class="truncate font-medium text-slate-800">{{ $o->pelanggan->nama }}</p>
-                            <p class="text-xs text-slate-400"><span class="font-mono">{{ $o->kode }}</span> · {{ \App\Models\Order::LABEL_BAYAR[$o->status_bayar] }}</p>
-                        </a>
-                        <a href="{{ $o->waUrl('selesai') }}" target="_blank" title="Kirim WA: laundry selesai"
-                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-600 text-white hover:bg-green-700">
-                            <i class="fa-brands fa-whatsapp text-lg"></i>
-                        </a>
+                    <div class="px-4 py-3">
+                        <p class="truncate font-medium text-slate-800">{{ $o->pelanggan->nama }}</p>
+                        <p class="text-xs text-slate-400"><span class="font-mono">{{ $o->kode }}</span> · {{ \App\Models\Order::LABEL_BAYAR[$o->status_bayar] }}</p>
                     </div>
                 @empty
                     <div class="flex items-center gap-3 px-4 py-5 text-sm text-slate-500">

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
+use App\Models\Pengaturan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -38,6 +40,16 @@ class UserController extends Controller
 
     public function store(UserRequest $request)
     {
+        $toko = Pengaturan::toko();
+        $paket = $toko->paketInfo();
+
+        throw_unless($toko->bisaTambahUser(), ValidationException::withMessages([
+            'name' => "Paket {$paket['nama']} maksimal {$paket['maks_user']} user. Upgrade paket di menu Langganan.",
+        ]));
+        throw_if($request->role === 'kurir' && ! $toko->punyaFitur('antar_jemput'), ValidationException::withMessages([
+            'role' => 'Role kurir tersedia mulai paket Pro (fitur antar-jemput).',
+        ]));
+
         User::create($request->validated());
 
         return response()->json(['message' => 'User berhasil ditambahkan.']);

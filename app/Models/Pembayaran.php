@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\MilikToko;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pembayaran extends Model
 {
+    use MilikToko;
+
     protected $table = 'pembayaran';
 
     protected $fillable = ['metode_pembayaran_id', 'user_id', 'jumlah', 'tanggal', 'catatan'];
