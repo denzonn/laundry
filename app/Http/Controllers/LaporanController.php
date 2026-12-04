@@ -33,7 +33,7 @@ class LaporanController extends Controller
             ->selectRaw('m.nama, SUM(pembayaran.jumlah) as total, COUNT(*) as jumlah')
             ->groupBy('m.id', 'm.nama')->orderByDesc('total')->get();
 
-        return view('laporan.pendapatan', [
+        return $this->tampil('laporan.pendapatan', [
             'start' => $start, 'end' => $end, 'perHari' => $perHari, 'perMetode' => $perMetode,
             'total' => (int) $perHari->sum('total'), 'transaksi' => (int) $perHari->sum('jumlah'),
         ]);
@@ -51,7 +51,7 @@ class LaporanController extends Controller
             ->selectRaw('l.nama, l.satuan, SUM(order_items.qty) as qty, SUM(order_items.subtotal) as subtotal, COUNT(DISTINCT order_items.order_id) as jumlah_order')
             ->groupBy('l.id', 'l.nama', 'l.satuan')->orderByDesc('subtotal')->get();
 
-        return view('laporan.order', [
+        return $this->tampil('laporan.order', [
             'start' => $start, 'end' => $end, 'perLayanan' => $perLayanan,
             'perStatus' => (clone $q)->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status'),
             'omzet' => (int) (clone $q)->where('status', '!=', 'batal')->sum('total'),
@@ -84,7 +84,7 @@ class LaporanController extends Controller
         $pendapatan = (int) $masuk->sum();
         $pengeluaran = (int) $keluar->sum();
 
-        return view('laporan.laba-rugi', compact('start', 'end', 'perKategori', 'tren', 'bulanan', 'pendapatan', 'pengeluaran')
+        return $this->tampil('laporan.laba-rugi', compact('start', 'end', 'perKategori', 'tren', 'bulanan', 'pendapatan', 'pengeluaran')
             + ['laba' => $pendapatan - $pengeluaran]);
     }
 
@@ -93,6 +93,6 @@ class LaporanController extends Controller
         // ponytail: tanpa pagination, piutang laundry biasanya puluhan baris; paginate() bila ratusan
         $orders = Order::piutang()->with('pelanggan:id,nama,no_hp')->orderBy('tanggal_masuk')->get();
 
-        return view('laporan.piutang', ['orders' => $orders, 'total' => $orders->sum('sisa')]);
+        return $this->tampil('laporan.piutang', ['orders' => $orders, 'total' => $orders->sum('sisa')]);
     }
 }

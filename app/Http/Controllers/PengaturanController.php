@@ -10,7 +10,7 @@ class PengaturanController extends Controller
 {
     public function edit()
     {
-        return view('pengaturan.edit', ['toko' => Pengaturan::toko()]);
+        return $this->tampil('pengaturan.edit', ['toko' => Pengaturan::toko()]);
     }
 
     public function update(Request $request)
@@ -38,6 +38,6 @@ class PengaturanController extends Controller
 
         $toko->update($data);
 
-        return back()->with('success', 'Pengaturan toko disimpan.');
+        return $this->sukses('Pengaturan toko disimpan.');
     }
 }

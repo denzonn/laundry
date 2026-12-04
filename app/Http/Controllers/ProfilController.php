@@ -32,7 +32,7 @@ class ProfilController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', 'Profil diperbarui.');
+        return $this->sukses('Profil diperbarui.');
     }
 
     public function password(Request $request)
@@ -44,6 +44,6 @@ class ProfilController extends Controller
 
         $request->user()->update(['password' => $data['password']]);
 
-        return back()->with('success', 'Password berhasil diganti.');
+        return $this->sukses('Password berhasil diganti.');
     }
 }

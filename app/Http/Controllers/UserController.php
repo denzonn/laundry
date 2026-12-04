@@ -65,6 +65,7 @@ class UserController extends Controller
         abort_if($user->is($request->user()), 422, 'Tidak bisa menonaktifkan akun sendiri.');
 
         $user->update(['aktif' => ! $user->aktif]);
+        $user->aktif || $user->tokens()->delete(); // token aplikasi Android ikut dicabut
 
         if (! $user->aktif && config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();

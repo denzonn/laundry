@@ -48,7 +48,7 @@ class OrderController extends Controller
 
     public function create()
     {
-        return view('order.create', [
+        return $this->tampil('order.create', [
             'layanan' => Layanan::where('aktif', true)->orderBy('kategori')->orderBy('harga')->get(),
             'parfum' => Parfum::where('aktif', true)->orderBy('nama')->get(),
             'metode' => MetodePembayaran::where('aktif', true)->orderBy('id')->get(),
@@ -119,6 +119,7 @@ class OrderController extends Controller
 
         return response()->json([
             'message' => "Order {$order->kode} berhasil dibuat.",
+            'data' => $order->only('id', 'kode'),
             'redirect' => route('order.show', [$order, 'baru' => 1]),
         ]);
     }
@@ -127,16 +128,16 @@ class OrderController extends Controller
     {
         $order->load(['pelanggan', 'parfum', 'user:id,name', 'items', 'logs.user:id,name', 'pembayaran.metode', 'pembayaran.user:id,name', 'pengiriman.kurir:id,name']);
 
-        return view('order.show', [
+        return $this->tampil('order.show', [
             'order' => $order,
             'metode' => MetodePembayaran::where('aktif', true)->orderBy('id')->get(),
             'kurir' => User::kurirAktif()->get(['id', 'name']),
-        ]);
+        ] + (request()->is('api/*') ? ['wa' => collect(['masuk', 'selesai', 'tagihan'])->mapWithKeys(fn ($j) => [$j => $order->waUrl($j)])] : []));
     }
 
     public function struk(Order $order)
     {
-        return view('order.struk', [
+        return $this->tampil('order.struk', [
             'order' => $order->load(['pelanggan', 'parfum', 'user:id,name', 'items']),
             'toko' => Pengaturan::toko(),
         ]);

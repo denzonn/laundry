@@ -23,7 +23,7 @@ class PengirimanController extends Controller
             ->orderBy('jadwal')
             ->get();
 
-        return view('pengiriman.index', [
+        return $this->tampil('pengiriman.index', [
             'tanggal' => $tanggal,
             'list' => $list,
             'kurir' => User::kurirAktif()->get(['id', 'name']),
@@ -41,7 +41,7 @@ class PengirimanController extends Controller
             ->orderBy('jadwal')
             ->get();
 
-        return view('pengiriman.tugas', ['tugas' => $tugas]);
+        return $this->tampil('pengiriman.tugas', ['tugas' => $tugas]);
     }
 
     public function store(Request $request, Order $order)

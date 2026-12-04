@@ -39,6 +39,6 @@ class DashboardController extends Controller
             $data['bahanMenipis'] = Bahan::menipis()->orderBy('nama')->pluck('nama');
         }
 
-        return view('dashboard', $data);
+        return $this->tampil('dashboard', $data);
     }
 }
